@@ -3,543 +3,731 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>桃園市龍潭・復興・龜山 近三年（113–115年）山坡地變異點與違規開發趨勢觀測圖台</title>
+  <title>桃園坡地變異點與違規案件圖台｜龍潭・復興・龜山（113–115年）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="top-header">
-      <div class="brand-block">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
-            <line x1="9" y1="3" x2="9" y2="18"></line>
-            <line x1="15" y1="6" x2="15" y2="21"></line>
-          </svg>
-        </div>
-        <div style="min-width:0">
-          <h1 class="brand-title">桃園坡地變異點與違規開發趨勢觀測圖台（113–115年）</h1>
-          <p class="brand-subtitle">聚焦熱區：龍潭區・復興區・龜山區｜近三年變異點四分類切換・8大違規案件三年齊備・支援手動新增／批次上傳</p>
+  <!-- 入口座標系統選擇視窗 -->
+  <div id="crs-entry-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="crs-entry-title">
+    <div class="modal-box modal-crs">
+      <div class="modal-head">
+        <div>
+          <span class="badge-subtle">GIS 座標基準設定</span>
+          <h2 id="crs-entry-title">選擇進入圖台之座標系統</h2>
         </div>
       </div>
+      <div class="modal-body">
+        <p class="crs-intro">選擇後將自動切換對應底圖，並同步調整全圖台點位座標顯示、滑鼠游標讀值與匯出圖資投影。</p>
+        <div class="crs-grid">
+          <button type="button" class="crs-option-card" data-select-crs="TWD97">
+            <div class="crs-card-top">
+              <span class="crs-code">TWD97</span>
+              <span class="crs-epsg">EPSG:3826</span>
+            </div>
+            <div class="crs-name">臺灣現行法定二度分帶（TM2 121°E）</div>
+            <div class="crs-meta">預設底圖：國土測繪中心通用電子地圖（最新新版）</div>
+            <div class="crs-sample">範例：E 272787.00 , N 2745671.00 m</div>
+          </button>
 
-      <div class="header-actions">
-        <nav class="district-quick-bar" aria-label="行政區快速定位">
-          <button type="button" class="dist-btn active" data-fly="target3">三區全覽</button>
-          <button type="button" class="dist-btn" data-fly="龍潭區">龍潭區</button>
-          <button type="button" class="dist-btn" data-fly="復興區">復興區</button>
-          <button type="button" class="dist-btn" data-fly="龜山區">龜山區</button>
-          <button type="button" class="dist-btn" data-fly="all">桃園全區對照</button>
-        </nav>
-        <button type="button" class="hdr-upload-btn" id="btn-open-upload" title="手動新增新發現案件或批次匯入 CSV / JSON / GeoJSON">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>新增／上傳案件</span>
-          <span class="custom-count-badge" id="hdr-custom-cnt" style="display:none">0</span>
-        </button>
-      </div>
-    </header>
+          <button type="button" class="crs-option-card" data-select-crs="WGS84">
+            <div class="crs-card-top">
+              <span class="crs-code">WGS84</span>
+              <span class="crs-epsg">EPSG:4326</span>
+            </div>
+            <div class="crs-name">國際衛星定位經緯度座標系統</div>
+            <div class="crs-meta">預設底圖：Google 最新衛星混合地圖（含路網）</div>
+            <div class="crs-sample">範例：24.818298°N , 121.225417°E</div>
+          </button>
 
-    <!-- Strict 4-Tier Layer Toggle & Funnel Bar -->
-    <section class="tier-strip" aria-label="四類變異點與8大違規相關案件圖層開關">
-      <div class="tier-pills">
-        <label class="layer-pill pill-case" title="近三年（113–115年）8大違規案件、土地編定變更、開發案與 EZBid 標案（含使用者手動新增案件）">
-          <input type="checkbox" id="chk-cases" checked />
-          <span class="sym-icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3" fill="#1E40AF" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="#FFFFFF"/></svg>
-          </span>
-          <span>相關案件（8大違規／開發）</span>
-          <span class="pill-count" id="cnt-cases">48</span>
-        </label>
-
-        <label class="layer-pill pill-t1" title="農業部農村發展及水土保持署山坡地管理系統登載之違規點（113–115年）">
-          <input type="checkbox" id="chk-t1" checked />
-          <span class="sym-icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1.2"/><circle cx="8" cy="8" r="2" fill="#FFFFFF"/></svg>
-          </span>
-          <span>1. 違規點</span>
-          <span class="pill-count" id="cnt-t1">297</span>
-        </label>
-
-        <label class="layer-pill pill-t2" title="本案疑似違規變異點，經與農村水保署山坡地管理系統登載之違規點比對，確認有違規使用情形者">
-          <input type="checkbox" id="chk-t2" checked />
-          <span class="sym-icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#C2410C"/></svg>
-          </span>
-          <span>2. 違規變異點</span>
-          <span class="pill-count" id="cnt-t2">125</span>
-        </label>
-
-        <label class="layer-pill pill-t3" title="通報變異點經本案現地查證人員實地勘查後，發現有疑似違規使用情形者">
-          <input type="checkbox" id="chk-t3" checked />
-          <span class="sym-icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.3" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/></svg>
-          </span>
-          <span>3. 疑似違規變異點</span>
-          <span class="pill-count" id="cnt-t3">609</span>
-        </label>
-
-        <div class="t4-pill-group">
-          <label class="layer-pill pill-t4" title="透過衛星影像變遷分析所偵測出之變異位置（可於右側切換顯示查證非違規點或全部通報母體）">
-            <input type="checkbox" id="chk-t4" checked />
-            <span class="sym-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.8" fill="rgba(14,165,233,0.16)" stroke="#0284C7" stroke-width="1.8"/></svg>
-            </span>
-            <span>4. 通報變異點</span>
-            <span class="pill-count" id="cnt-t4">1407 / 2141</span>
-          </label>
-          <button type="button" class="t4-mode-btn" id="btn-t4-scope" title="切換「4. 通報變異點」圖層顯示範圍：僅查證非違規點 vs 全部衛星通報母體">
-            顯示：非違規
+          <button type="button" class="crs-option-card" data-select-crs="TWD67">
+            <div class="crs-card-top">
+              <span class="crs-code">TWD67</span>
+              <span class="crs-epsg">EPSG:3828</span>
+            </div>
+            <div class="crs-name">早期地形與舊版地籍二度分帶（TM2）</div>
+            <div class="crs-meta">預設底圖：國土測繪中心最新正射影像＋路網</div>
+            <div class="crs-sample">範例：E 271957.00 , N 2745879.00 m</div>
           </button>
         </div>
       </div>
+    </div>
+  </div>
 
-      <div class="tier-right-tools">
-        <button type="button" class="mini-tool-btn" id="btn-layers-only-4" title="僅顯示本案四種變異點／違規點，暫時隱藏相關案件圖釘">僅看四種點位</button>
-        <button type="button" class="mini-tool-btn" id="btn-layers-all" title="開啟全部圖層">全開</button>
-        <button type="button" class="glossary-trigger-btn" id="btn-open-glossary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          四類名詞嚴謹定義
-        </button>
-      </div>
-    </section>
-
-    <!-- Mobile Switcher (<1024px) -->
-    <div class="mobile-view-bar" role="tablist" aria-label="行動版檢視切換">
-      <button type="button" class="mob-switch-btn active" id="mob-btn-map" aria-selected="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
-        互動點位地圖
+  <!-- 頂部工具列 (GitHub Primer Tool Bar) -->
+  <header class="gh-topbar">
+    <div class="topbar-left">
+      <button type="button" id="btn-toggle-sidebar" class="gh-btn gh-btn-icon" title="收合或展開左側欄">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1.75" y="2.25" width="12.5" height="11.5" rx="1.5"></rect>
+          <line x1="5.75" y1="2.25" x2="5.75" y2="13.75"></line>
+        </svg>
       </button>
-      <button type="button" class="mob-switch-btn" id="mob-btn-panel" aria-selected="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        案件說明與三年統計
+      <div class="brand-wrap">
+        <h1 class="brand-title">桃園坡地變異點與違規圖台</h1>
+        <span class="cutoff-pill" id="cutoff-pill" title="圖資統計截止期別">
+          <span class="cutoff-dot"></span>
+          <span id="cutoff-text">資料截至：115年第11期</span>
+          <button type="button" id="btn-edit-cutoff" class="cutoff-edit-btn hidden" title="修改資料截止期別（管理者）">編輯</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <!-- 行政區快速切換 -->
+      <div class="gh-seg" id="district-seg" role="group" aria-label="行政區切換">
+        <button type="button" class="seg-item active" data-dist="TARGET3">三區熱區</button>
+        <button type="button" class="seg-item" data-dist="龍潭區">龍潭</button>
+        <button type="button" class="seg-item" data-dist="復興區">復興</button>
+        <button type="button" class="seg-item" data-dist="龜山區">龜山</button>
+        <button type="button" class="seg-item" data-dist="ALL">全市</button>
+      </div>
+
+      <!-- 座標系統即時切換 -->
+      <div class="crs-switch-wrap" title="切換全圖台顯示與匯出座標系統">
+        <span class="crs-switch-label">座標系</span>
+        <div class="gh-seg" id="crs-seg" role="group" aria-label="座標系統切換">
+          <button type="button" class="seg-item active" data-crs="TWD97">TWD97</button>
+          <button type="button" class="seg-item" data-crs="WGS84">WGS84</button>
+          <button type="button" class="seg-item" data-crs="TWD67">TWD67</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" id="btn-goto-layers" class="gh-btn" title="底圖透明度與地籍／分區疊圖">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="8,1.8 14.2,5.2 8,8.6 1.8,5.2"></polygon>
+          <polyline points="1.8,8.4 8,11.8 14.2,8.4"></polyline>
+          <polyline points="1.8,11.3 8,14.5 14.2,11.3"></polyline>
+        </svg>
+        <span>底圖・地籍疊圖</span>
+      </button>
+
+      <button type="button" id="btn-open-gis-import" class="gh-btn" title="匯入 SHP、KML、KMZ、GeoTIFF (.tif)、衛星影像 (.img)">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 10.5V2.5M8 2.5L4.8 5.7M8 2.5L11.2 5.7"></path>
+          <path d="M2.2 10.5v2.3c0 .6.5 1.1 1.1 1.1h9.4c.6 0 1.1-.5 1.1-1.1v-2.3"></path>
+        </svg>
+        <span>匯入圖層</span>
+      </button>
+
+      <button type="button" id="btn-open-style" class="gh-btn" title="自訂各類點位顏色、大小與圖示形狀">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="5" cy="5" r="2.3"></circle>
+          <rect x="9" y="2.8" width="4.3" height="4.3" rx="0.8"></rect>
+          <polygon points="8,9.4 11.4,14 4.6,14"></polygon>
+        </svg>
+        <span>點位樣式</span>
+      </button>
+
+      <button type="button" id="btn-open-export" class="gh-btn" title="匯出至 ArcMap (.shp) 或 Google Earth (.kml)">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 2.5v8M8 10.5l-3.2-3.2M8 10.5l3.2-3.2"></path>
+          <path d="M2.2 11.2v2c0 .6.5 1.1 1.1 1.1h9.4c.6 0 1.1-.5 1.1-1.1v-2"></path>
+        </svg>
+        <span>匯出</span>
+      </button>
+
+      <!-- 僅管理者解鎖後顯示 -->
+      <button type="button" id="btn-open-upload" class="gh-btn gh-btn-primary hidden" title="管理者新增或批次匯入案件／變異點">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
+          <line x1="8" y1="2.5" x2="8" y2="13.5"></line>
+          <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+        </svg>
+        <span>新增點位/案件</span>
+      </button>
+
+      <button type="button" id="btn-admin" class="gh-btn" title="管理者專區（密碼驗證後可新增點位與檢視原始出處）">
+        <svg id="admin-lock-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.3"></rect>
+          <path d="M5.2 7.2V5a2.8 2.8 0 0 1 5.6 0v2.2"></path>
+        </svg>
+        <span id="admin-btn-label">管理者</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 圖層與三年連續違規快捷切換列 -->
+  <nav class="layer-strip" aria-label="點位圖層開關">
+    <div class="layer-chips">
+      <label class="l-chip active" id="chip-cases">
+        <input type="checkbox" id="tog-cases" checked />
+        <span class="sym-preview" data-sym-preview="cases"></span>
+        <span>相關案件</span>
+        <strong id="cnt-cases">0</strong>
+      </label>
+
+      <label class="l-chip active" id="chip-t1">
+        <input type="checkbox" id="tog-t1" checked />
+        <span class="sym-preview" data-sym-preview="t1"></span>
+        <span>1. 違規點</span>
+        <strong id="cnt-t1">0</strong>
+      </label>
+
+      <label class="l-chip active" id="chip-t2">
+        <input type="checkbox" id="tog-t2" checked />
+        <span class="sym-preview" data-sym-preview="t2"></span>
+        <span>2. 違規變異點</span>
+        <strong id="cnt-t2">0</strong>
+      </label>
+
+      <label class="l-chip active" id="chip-t3">
+        <input type="checkbox" id="tog-t3" checked />
+        <span class="sym-preview" data-sym-preview="t3"></span>
+        <span>3. 疑似違規變異點</span>
+        <strong id="cnt-t3">0</strong>
+      </label>
+
+      <div class="l-chip-group">
+        <label class="l-chip active" id="chip-t4">
+          <input type="checkbox" id="tog-t4" checked />
+          <span class="sym-preview" data-sym-preview="t4"></span>
+          <span>4. 通報變異點</span>
+          <strong id="cnt-t4">0</strong>
+        </label>
+        <button type="button" id="btn-t4-mode" class="mini-mode-btn" title="切換顯示「一般非違規通報點」或「全部衛星通報母體」">非違規</button>
+      </div>
+
+      <label class="l-chip active" id="chip-poly" title="放大至 Zoom 14 以上時繪製變異範圍多邊形">
+        <input type="checkbox" id="tog-poly" checked />
+        <span class="poly-swatch"></span>
+        <span>變異範圍框</span>
+      </label>
+
+      <span class="strip-divider"></span>
+
+      <button type="button" id="btn-filter-all3yr" class="gh-btn gh-btn-3yr" title="一鍵篩選並高亮 113、114、115 連續三年皆存在違規之點位">
+        <span class="ring-3yr-icon"></span>
+        <span>連續三年違規</span>
+        <strong id="cnt-all3yr">0</strong>
       </button>
     </div>
 
-    <!-- Split Workbench -->
-    <main class="workbench">
-      <!-- Left Analytical & Case Panel -->
-      <aside class="side-panel" id="side-panel" aria-label="坡地違規案件說明與三年統計面板">
-        <!-- Global Filter Controls -->
-        <div class="filter-box">
-          <div class="filter-row">
-            <div class="filter-ctrl">
-              <label for="sel-district">行政區範圍</label>
-              <select id="sel-district">
-                <option value="target3">龍潭＋復興＋龜山（焦點三區）</option>
-                <option value="龍潭區">龍潭區</option>
-                <option value="復興區">復興區</option>
-                <option value="龜山區">龜山區</option>
-                <option value="all">桃園全市（8個山坡地行政區）</option>
-              </select>
-            </div>
-            <div class="filter-ctrl">
-              <label for="sel-year">監測年度（原三年間）</label>
-              <select id="sel-year">
-                <option value="all">113–115年（近三年全部）</option>
-                <option value="113">113年（2024年）</option>
-                <option value="114">114年（2025年）</option>
-                <option value="115">115年（2026年）</option>
-              </select>
-            </div>
-            <div class="filter-ctrl">
-              <label for="sel-code">8大違規代號／案件主題</label>
-              <select id="sel-code">
-                <option value="all">全部違規代號與開發主題</option>
-                <option value="10">代號10：開挖整地（水泥地坪／露營場）</option>
-                <option value="2">代號2：鐵皮建地開發（倉儲廠房／鋼棚）</option>
-                <option value="11">代號11：未依核定水保計畫施工</option>
-                <option value="01b">代號01b：超限利用（宜林地超限農作）</option>
-                <option value="9">代號9：傾倒廢棄物（營建廢土／污泥）</option>
-                <option value="4">代號4：開闢道路（私鋪水泥農路）</option>
-                <option value="6">代號6：堆積土石（土方暫置／回填）</option>
-                <option value="8">代號8：墳墓整地（墓基擴建／濫葬）</option>
-                <option value="01a">代號01a：違規農業使用（114–115細分）</option>
-                <option value="policy_tender">土地編定變更／重大開發與EZBid標案</option>
-              </select>
-            </div>
-          </div>
+    <div class="strip-right">
+      <button type="button" id="btn-open-glossary" class="gh-btn gh-btn-sm">名詞定義</button>
+    </div>
+  </nav>
 
-          <div class="search-row">
-            <div class="search-input-wrap">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" id="inp-search" placeholder="搜尋地段、地號、村里、露營場、龍科、鐵皮、墓、案件編號..." aria-label="關鍵字搜尋" />
-            </div>
-            <button type="button" class="reset-btn" id="btn-reset">重設篩選</button>
+  <!-- 主工作區：可收合與拖拉寬度之左側欄 + 右側地圖 -->
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar">
+      <!-- 精簡篩選列 -->
+      <div class="filter-bar">
+        <div class="filter-row">
+          <select id="sel-year" class="gh-select" aria-label="年度篩選">
+            <option value="ALL">113–115 全部年度</option>
+            <option value="113">113 年（2024）</option>
+            <option value="114">114 年（2025）</option>
+            <option value="115">115 年（2026）</option>
+          </select>
+
+          <select id="sel-code" class="gh-select" aria-label="8大違規代號篩選">
+            <option value="ALL">全部 8 大違規與開發類</option>
+            <option value="10">代號 10｜開挖整地</option>
+            <option value="2">代號 2｜鐵皮建地開發</option>
+            <option value="11">代號 11｜未依計畫施工</option>
+            <option value="01b">代號 01b｜超限利用</option>
+            <option value="9">代號 9｜傾倒廢棄物</option>
+            <option value="4">代號 4｜開闢道路</option>
+            <option value="6">代號 6｜堆積土石</option>
+            <option value="8">代號 8｜墳墓整地</option>
+            <option value="NON_CODE">土地編定／開發標案</option>
+          </select>
+        </div>
+
+        <div class="filter-row">
+          <input type="search" id="inp-search" class="gh-input" placeholder="搜尋地段、地號、村里、編號、案名..." />
+          <button type="button" id="btn-reset" class="gh-btn gh-btn-sm" title="重設所有篩選條件">重設</button>
+        </div>
+      </div>
+
+      <!-- 側欄分頁籤 -->
+      <div class="side-tabs" role="tablist">
+        <button type="button" class="side-tab active" data-tab="cases" role="tab">案件與點位</button>
+        <button type="button" class="side-tab" data-tab="layers" role="tab">底圖・地籍・匯入</button>
+        <button type="button" class="side-tab" data-tab="stats" role="tab">三年統計</button>
+        <button type="button" class="side-tab" data-tab="glossary" role="tab">名詞定義</button>
+      </div>
+
+      <!-- 分頁 1：案件與三年違規點位一覽 -->
+      <section class="tab-pane active" id="pane-cases">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <span class="kpi-num" id="kpi-t1">0</span>
+            <span class="kpi-lbl">1.違規點</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num" id="kpi-t2">0</span>
+            <span class="kpi-lbl">2.違規變異</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-num" id="kpi-t3">0</span>
+            <span class="kpi-lbl">3.疑似違規</span>
+          </div>
+          <div class="kpi-cell kpi-accent">
+            <span class="kpi-num" id="kpi-3yr">0</span>
+            <span class="kpi-lbl">三年皆違規</span>
           </div>
         </div>
 
-        <!-- Panel Sub-Tabs -->
-        <div class="panel-tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="tab-cases" role="tab" aria-selected="true">相關案件與趨勢</button>
-          <button type="button" class="tab-btn" data-tab="tab-glossary" role="tab" aria-selected="false">嚴謹名詞定義</button>
-          <button type="button" class="tab-btn" data-tab="tab-stats" role="tab" aria-selected="false">三年8大違規變化</button>
-          <button type="button" class="tab-btn" data-tab="tab-ledger" role="tab" aria-selected="false">四類點位名冊</button>
-        </div>
-
-        <!-- Tab Panes -->
-        <div class="panel-body">
-          <!-- TAB 1: Curated Cases & Regional Trends -->
-          <div class="tab-pane active" id="tab-cases" role="tabpanel">
-            <div class="trend-summary-grid" id="trend-summary-cards"></div>
-
-            <div class="sec-head">
-              <div>
-                <h2>近三年（113–115）8大違規與開發案件</h2>
-                <span class="sec-meta" id="case-count-label">共 48 案（三年各代號齊備）</span>
-              </div>
-              <button type="button" class="inline-upload-btn" id="btn-inline-upload">
-                + 手動新增／匯入
-              </button>
-            </div>
-
-            <div class="chip-bar" id="source-chips" aria-label="資料來源篩選">
-              <button type="button" class="chip-btn active" data-src="all">全部來源</button>
-              <button type="button" class="chip-btn" data-src="新聞報導">新聞報導</button>
-              <button type="button" class="chip-btn" data-src="政府查詢平台/公告">政府查詢平台／公告</button>
-              <button type="button" class="chip-btn" data-src="政府開放資料">政府開放資料</button>
-              <button type="button" class="chip-btn" data-src="EZBid政府標案">EZBid 採購標案</button>
-              <button type="button" class="chip-btn" data-src="使用者手動新增" id="chip-custom-src">手動新增</button>
-            </div>
-
-            <div class="case-list" id="case-list"></div>
-          </div>
-
-          <!-- TAB 2: Strict 4-Tier Definitions -->
-          <div class="tab-pane" id="tab-glossary" role="tabpanel">
-            <div class="funnel-box">
-              <h3 class="funnel-title">一、本案變異點與違規點四級嚴謹邏輯關係（113–115年）</h3>
-              <p class="funnel-note">
-                衛星遙測監測採「<strong>衛星變遷偵測 → 現地實地勘查 → 水保署管理系統比對</strong>」三階段檢核；而農村水保署「違規點」則為法定列管總母體（同時涵蓋衛星變異點轉列、民眾檢舉及地方巡查查報）。四者定義嚴格區分、不可混用：
-              </p>
-              <svg viewBox="0 0 420 158" width="100%" role="img" aria-label="通報變異點、疑似違規變異點、違規變異點與違規點關係圖" style="display:block;background:#FFFFFF;border:1px solid #CFD8DC;border-radius:6px;padding:6px">
-                <rect x="8" y="10" width="245" height="138" rx="6" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4"/>
-                <text x="18" y="28" font-size="12" font-weight="700" fill="#0369A1">（一）通報變異點（三區近三年 2,141 點）</text>
-                <text x="18" y="43" font-size="11" fill="#334155">衛星影像變遷偵測母體（含查證非違規 1,407 點）</text>
-
-                <rect x="20" y="54" width="221" height="84" rx="5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
-                <text x="30" y="71" font-size="12" font-weight="700" fill="#B45309">（二）疑似違規變異點（三區 734 點）</text>
-                <text x="30" y="85" font-size="11" fill="#475569">經現地查證人員實地勘查發現疑似違規使用</text>
-
-                <rect x="34" y="96" width="332" height="34" rx="5" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.8"/>
-                <text x="44" y="117" font-size="12" font-weight="700" fill="#C2410C">（三）違規變異點：與水保署系統違規點比對確認（三區 125 處）</text>
-
-                <rect x="266" y="10" width="146" height="80" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
-                <text x="275" y="28" font-size="12" font-weight="700" fill="#B91C1C">（四）違規點</text>
-                <text x="275" y="44" font-size="11" fill="#334155">農村水保署山坡地</text>
-                <text x="275" y="59" font-size="11" fill="#334155">管理系統登載列管</text>
-                <text x="275" y="76" font-size="11" font-weight="700" fill="#991B1B">三區近三年 297 點</text>
-                <line x1="338" y1="90" x2="338" y2="96" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="3,2"/>
-              </svg>
-
-              <div class="caution-box">
-                <strong>重要圖資欄位判讀提醒（避免誤用）：</strong><br />
-                雲端 <code>坡地近3年變異點.zip</code> 各期 Shapefile 屬性表中雖將欄位簡寫為 <code>違規 = 是/否</code>，但核對期末報告書（如115年通報 704 點、<code>違規=是</code> 恰為 261 點，對應報告「261 點疑似違規變異點」，再經水保署系統空間比對確認為「98 筆違規變異點」），Shapefile 內 <code>違規 = 是</code> 實為<strong>（二）疑似違規變異點</strong>，切勿直接混同為最終<strong>（三）違規變異點</strong>或<strong>（四）違規點</strong>。
-              </div>
-            </div>
-
-            <div id="glossary-cards-container"></div>
-          </div>
-
-          <!-- TAB 3: 8 Violation Codes & Strictly 3-Year (113-115) Changes -->
-          <div class="tab-pane" id="tab-stats" role="tabpanel">
-            <div class="stat-card">
-              <h3>近三年（113–115年）8大違規代號點數與面積分布</h3>
-              <p class="stat-sub" id="code-chart-subtitle">點擊任一違規代號橫條即可連動篩選地圖點位與相關案件（僅統計 113–115 三年間變化）</p>
-              <div id="code-bars-container"></div>
-            </div>
-
-            <div class="stat-card">
-              <h3>113 → 114 → 115 年四級指標與變異面積逐年變化</h3>
-              <p class="stat-sub">僅呈現原三年間（113–115年）各年度點數與面積消長趨勢</p>
-              <div style="overflow-x:auto">
-                <table class="data-table" id="yearly-trend-table"></table>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <h3>龍潭・復興・龜山 高風險村里近兩年（114–115）違規變化排行</h3>
-              <p class="stat-sub">點擊村里列可自動搜尋並飛往該村里變異熱區</p>
-              <div style="overflow-x:auto">
-                <table class="data-table" id="village-hotspot-table"></table>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 4: Coordinate Ledger & Export -->
-          <div class="tab-pane" id="tab-ledger" role="tabpanel">
-            <div class="ledger-toolbar">
-              <span class="sec-meta" id="ledger-summary-text">載入中...</span>
-              <div class="export-group">
-                <button type="button" class="sm-btn" id="btn-export-geojson">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  匯出 GeoJSON
-                </button>
-                <button type="button" class="sm-btn" id="btn-export-csv">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  匯出 CSV 名冊
-                </button>
-              </div>
-            </div>
-
-            <div id="ledger-list"></div>
-
-            <div class="pager-bar">
-              <button type="button" class="sm-btn" id="btn-prev-page">上一頁</button>
-              <span class="sec-meta tabular-nums" id="page-indicator">1 / 1</span>
-              <button type="button" class="sm-btn" id="btn-next-page">下一頁</button>
-            </div>
+        <div class="sublist-bar">
+          <div class="gh-seg gh-seg-full" id="list-mode-seg">
+            <button type="button" class="seg-item active" data-listmode="cases">相關案件 (<span id="subcnt-cases">0</span>)</button>
+            <button type="button" class="seg-item" data-listmode="all3yr">連續三年違規點位 (<span id="subcnt-3yr">0</span>)</button>
           </div>
         </div>
-      </aside>
 
-      <!-- Right Interactive Map -->
-      <section class="map-stage mob-active" id="map-stage" aria-label="桃園山坡地變異點與案件互動地圖">
-        <!-- Map Coordinate Picker Banner (shown when picking point on map) -->
-        <div class="pick-coord-banner" id="pick-coord-banner" style="display:none">
-          <span>🎯 <strong>地圖選點模式：</strong>請直接在地圖上點擊新發現案件的位置，系統將自動帶入 WGS84／TWD97 座標與行政區</span>
-          <button type="button" class="sm-btn" id="btn-cancel-pick">取消選點</button>
+        <div id="records-list" class="records-list"></div>
+      </section>
+
+      <!-- 分頁 2：底圖、透明度、地籍分區疊圖、自訂圖層、外部地政查詢 -->
+      <section class="tab-pane" id="pane-layers">
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>底圖選擇（最新年度圖資）</h3>
+            <span class="crs-tag" id="active-basemap-crs-tag">TWD97</span>
+          </div>
+          <div class="opacity-control-row">
+            <label for="rng-basemap-opacity">底圖透明度</label>
+            <input type="range" id="rng-basemap-opacity" min="15" max="100" value="100" />
+            <span class="mono-val" id="val-basemap-opacity">100%</span>
+          </div>
+          <div id="basemap-list" class="basemap-list"></div>
         </div>
 
-        <div id="map"></div>
-
-        <!-- Live Cursor Coordinate Readout -->
-        <div class="coord-hud" id="coord-hud">WGS84: 24.8650, 121.2650 ｜ 縮放至 14 級以上自動顯示變異範圍多邊形</div>
-
-        <!-- Floating Map Legend -->
-        <div class="map-legend" id="map-legend">
-          <div class="legend-head">
-            <span>圖例（形狀＋色彩雙重編碼）</span>
-            <button type="button" class="legend-toggle" id="btn-toggle-legend" aria-expanded="true">收合</button>
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>地段・使用分區・土地利用疊加圖層</h3>
+            <button type="button" id="btn-clear-overlays" class="link-btn">全部關閉</button>
           </div>
-          <div id="legend-body">
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3" fill="#1E40AF" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="#FFFFFF"/></svg>
-              <span><strong>相關案件（8大違規／開發）</strong>（點擊看簡介與網址）</span>
-            </div>
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3" fill="#BE185D" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="#FFFFFF"/></svg>
-              <span><strong>使用者手動新增案件</strong>（支援編輯／匯出）</span>
-            </div>
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1.2"/><circle cx="8" cy="8" r="2" fill="#FFFFFF"/></svg>
-              <span><strong>1. 違規點</strong>（農村水保署系統登載列管）</span>
-            </div>
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><circle cx="8" cy="8" r="3" fill="#C2410C"/></svg>
-              <span><strong>2. 違規變異點</strong>（疑似點經水保署比對確認）</span>
-            </div>
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.3" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/></svg>
-              <span><strong>3. 疑似違規變異點</strong>（現地勘查疑似違規）</span>
-            </div>
-            <div class="legend-row">
-              <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.8" fill="rgba(14,165,233,0.18)" stroke="#0284C7" stroke-width="1.8"/></svg>
-              <span><strong>4. 通報變異點</strong>（衛星變遷分析偵測位置）</span>
-            </div>
-            <div class="legend-row" style="margin-top:5px;padding-top:5px;border-top:1px dashed #CFD8DC;color:#4A5D66">
-              <svg width="16" height="16" viewBox="0 0 16 16"><polygon points="2,4 13,2 14,12 4,14" fill="rgba(234,88,12,0.18)" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="3,2"/></svg>
-              <span><strong>變異範圍多邊形</strong>（已校正 TWD67→TWD97）</span>
+          <p class="hint-line">可多層勾選疊加，並個別調整圖層透明度對照底圖。</p>
+          <div id="overlay-list" class="overlay-list"></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>手動匯入圖層（SHP / KML / TIF / IMG）</h3>
+            <button type="button" id="btn-inline-import" class="gh-btn gh-btn-sm">+ 匯入檔案</button>
+          </div>
+          <div id="imported-layers-list" class="imported-list">
+            <div class="empty-note">尚未匯入自訂圖層。支援 .shp(.zip)、.kml、.kmz、GeoTIFF (.tif)、衛星影像 (.img+.hdr) 與自訂圖磚。</div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>地籍・分區・航遙測外部平台對照</h3>
+            <span class="mono-val" id="ext-center-label">依目前畫面中心</span>
+          </div>
+          <div class="ext-links-grid" id="ext-links-grid">
+            <a id="ext-atis" href="https://gis.asrs.gov.tw/atisweb/@121.297464,24.940377,15z" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">航測及遙測分署－航遙測圖資平臺</span>
+              <span class="ext-sub">同步定位目前座標・歷史航照與衛星影像</span>
+            </a>
+            <a id="ext-nlsc" href="https://maps.nlsc.gov.tw/T09/mapshow.action" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">國土測繪圖資服務雲（地籍圖／地號）</span>
+              <span class="ext-sub">最新地籍圖、地號查詢與地形圖對照</span>
+            </a>
+            <a id="ext-easymap" href="https://easymap.moi.gov.tw/Index" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">地籍圖資網路便民服務系統</span>
+              <span class="ext-sub">段界圖、門牌地號定位與建照關聯查詢</span>
+            </a>
+            <a id="ext-tylanduse" href="https://landuse.tycg.gov.tw/sys/querylanduse/querylanduse.aspx" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">桃園市土地使用分區線上查詢系統</span>
+              <span class="ext-sub">都市計畫分區（含保護區、農業區變更案）</span>
+            </a>
+            <a id="ext-taobao" href="https://taobao.tycg.gov.tw/Normal#" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">桃寶網－桃園不動產綜合查詢</span>
+              <span class="ext-sub">非都市計畫區土地編定、地籍與實價圖資</span>
+            </a>
+            <a id="ext-oldnewlot" href="https://www.land.tycg.gov.tw/chaspx/SQry4.aspx/14" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">桃園市新舊地建號對照查詢</span>
+              <span class="ext-sub">重測／重劃前後查無地號時轉換對照</span>
+            </a>
+            <a id="ext-nlma" href="https://luz.nlma.gov.tw/web/" target="_blank" rel="noopener" class="ext-card">
+              <span class="ext-title">全國土地使用分區資料查詢系統</span>
+              <span class="ext-sub">國土署都市／非都市土地使用地查詢</span>
+            </a>
+            <div class="ext-card ext-card-split">
+              <div class="ext-title">國土利用現況－土地利用分級分類表</div>
+              <div class="ext-split-actions">
+                <a href="https://ws.moi.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDA3L3JlbGZpbGUvOTI3My8zMTkzLzIxOGM3MWI3LTU2NTctNDg4NC1hOWEyLTU1Zjk1MjhmOWFkNi5wZGY%3d&n=5Zyf5Zyw5Yip55So5YiG57Sa5YiG6aGe57O757Wx6KGo6Zm45Z%2bf6YOo5Lu9LnBkZg%3d%3d" target="_blank" rel="noopener" class="gh-btn gh-btn-sm">開啟分類表 PDF</a>
+                <a href="https://www.nlsc.gov.tw/cp.aspx?n=13721" target="_blank" rel="noopener" class="gh-btn gh-btn-sm">測繪中心說明</a>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      <!-- 分頁 3：近三年統計 -->
+      <section class="tab-pane" id="pane-stats">
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>8 大違規代號三年點位分布</h3>
+            <span class="hint-inline">點擊可篩選</span>
+          </div>
+          <div id="stats-code-bars" class="code-bars"></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>各區列管違規點（113–115 年）</h3>
+          </div>
+          <div id="stats-district-table"></div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>重點違規村里熱區</h3>
+            <span class="hint-inline">點擊定位該里</span>
+          </div>
+          <div id="stats-village-table"></div>
+        </div>
+      </section>
+
+      <!-- 分頁 4：名詞定義（精簡無內部檔案字眼） -->
+      <section class="tab-pane" id="pane-glossary">
+        <div class="panel-block">
+          <div class="block-head">
+            <h3>名詞定義</h3>
+            <span class="crs-tag" id="glossary-cutoff-tag">截至 115年第11期</span>
+          </div>
+          <div id="glossary-cards" class="glossary-list"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 側欄寬度拖拉控制桿 -->
+    <div id="sidebar-resizer" class="sidebar-resizer" title="左右拖曳調整側欄寬度"></div>
+
+    <!-- 地圖主視窗 -->
+    <main class="map-area">
+      <!-- 側欄收合時的浮動展開鈕 -->
+      <button type="button" id="btn-float-expand" class="gh-btn float-expand-btn hidden" title="展開左側資訊欄">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="6,3.5 10.5,8 6,12.5"></polyline>
+        </svg>
+        <span>展開側欄</span>
+      </button>
+
+      <div id="map" class="map-canvas"></div>
+
+      <!-- 右下精簡圖例與即時座標列 -->
+      <div class="map-hud">
+        <div class="hud-crs-pill" id="hud-crs-badge">TWD97 (EPSG:3826)</div>
+        <div class="hud-coords" id="hud-coords">移動游標檢視座標</div>
+      </div>
     </main>
   </div>
 
-  <!-- Modal 1: Quick Strict Glossary Inspection -->
-  <div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="modal-glossary-title">
-    <div class="modal-dialog">
-      <div class="modal-top">
-        <h2 id="modal-glossary-title">一、本案變異點與違規點相關名詞嚴謹定義</h2>
-        <button type="button" class="close-btn" id="btn-close-modal" aria-label="關閉視窗">✕</button>
+  <!-- 彈窗 1：點位顏色、大小、圖示自訂 -->
+  <div id="style-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>點位顏色・大小・圖示設定</h2>
+        <button type="button" class="btn-close" data-close-modal="style-modal" aria-label="關閉">×</button>
       </div>
-      <div id="modal-glossary-body"></div>
+      <div class="modal-body">
+        <p class="hint-line">可依判讀習慣調整各圖層點位之日系礦物色票、尺寸與幾何圖示（自動記憶設定）。</p>
+        <div id="style-controls-list" class="style-controls-list"></div>
+        <div class="modal-foot">
+          <button type="button" id="btn-reset-styles" class="gh-btn">恢復預設樣式</button>
+          <button type="button" class="gh-btn gh-btn-primary" data-close-modal="style-modal">完成</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Modal 2: Manual Case Upload, Batch CSV/JSON/GeoJSON Import & Export for AI -->
-  <div class="modal-backdrop" id="upload-modal" role="dialog" aria-modal="true" aria-labelledby="modal-upload-title">
-    <div class="modal-dialog modal-dialog-wide">
-      <div class="modal-top">
-        <h2 id="modal-upload-title">手動新增／批次上傳新發現案件（含匯出傳給 AI 永久納管）</h2>
-        <button type="button" class="close-btn" id="btn-close-upload" aria-label="關閉新增案件視窗">✕</button>
+  <!-- 彈窗 2：手動匯入 GIS 圖層 (.shp / .kml / .kmz / .tif / .img) 與自訂衛星圖磚 -->
+  <div id="gis-import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>手動新增 GIS 圖層（向量・正射・衛星影像）</h2>
+        <button type="button" class="btn-close" data-close-modal="gis-import-modal" aria-label="關閉">×</button>
       </div>
+      <div class="modal-body">
+        <div class="import-section">
+          <label class="form-label">1. 選擇本機圖資檔案（可多選同組檔案）</label>
+          <input type="file" id="inp-gis-files" class="gh-file-input" multiple accept=".shp,.dbf,.shx,.prj,.cpg,.zip,.kml,.kmz,.tif,.tiff,.tfw,.wld,.img,.hdr,.geojson,.json,.png,.jpg,.jpeg,.pgw,.jgw" />
+          <div class="format-badges">
+            <span>Shapefile (.zip 或 .shp+.dbf+.prj)</span>
+            <span>KML / KMZ（含影像套疊）</span>
+            <span>GeoTIFF (.tif)</span>
+            <span>ENVI 衛星影像 (.img+.hdr)</span>
+            <span>GeoJSON</span>
+          </div>
+        </div>
 
-      <div class="upload-subtabs" role="tablist">
-        <button type="button" class="utab-btn active" data-utab="utab-single">① 單筆手動新增／編輯</button>
-        <button type="button" class="utab-btn" data-utab="utab-batch">② 批次檔案上傳（CSV／JSON／GeoJSON）</button>
-        <button type="button" class="utab-btn" data-utab="utab-manage">③ 已新增清單＆傳給 AI 整理</button>
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="sel-import-crs">原始圖資座標系統</label>
+            <select id="sel-import-crs" class="gh-select">
+              <option value="AUTO">自動偵測（依 .prj / GeoKeys / 數值範圍）</option>
+              <option value="TWD97">TWD97 二度分帶（EPSG:3826）</option>
+              <option value="TWD67">TWD67 二度分帶（EPSG:3828）</option>
+              <option value="WGS84">WGS84 經緯度（EPSG:4326）</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="inp-import-color">向量圖層標示顏色</label>
+            <input type="color" id="inp-import-color" value="#3A5373" class="gh-color-input" />
+          </div>
+        </div>
+
+        <details class="bounds-details">
+          <summary>若匯入無座標檔之純圖片（.jpg/.png），請點此填寫四角座標範圍</summary>
+          <div class="form-grid-4">
+            <input type="number" step="any" id="mb-west" class="gh-input" placeholder="西界 X / 經度" />
+            <input type="number" step="any" id="mb-south" class="gh-input" placeholder="南界 Y / 緯度" />
+            <input type="number" step="any" id="mb-east" class="gh-input" placeholder="東界 X / 經度" />
+            <input type="number" step="any" id="mb-north" class="gh-input" placeholder="北界 Y / 緯度" />
+          </div>
+        </details>
+
+        <div class="modal-foot">
+          <span id="gis-import-status" class="status-msg"></span>
+          <button type="button" id="btn-run-gis-import" class="gh-btn gh-btn-primary">載入並精準套疊</button>
+        </div>
+
+        <hr class="modal-hr" />
+
+        <div class="import-section">
+          <label class="form-label">2. 或新增自訂衛星影像／WMTS／XYZ 圖磚服務網址</label>
+          <div class="form-grid-2">
+            <input type="text" id="inp-tile-name" class="gh-input" placeholder="圖層名稱（例：115年最新衛星正射）" />
+            <input type="text" id="inp-tile-url" class="gh-input" placeholder="https://.../{z}/{y}/{x} 或 {z}/{x}/{y}.png" />
+          </div>
+          <div class="modal-foot" style="margin-top:8px">
+            <span class="hint-line">提示：若於 ArcMap 使用 ERDAS 壓縮 .img，可於 ArcMap 轉存 .tif 匯入，或將本圖台點位匯出 .shp 拉入 ArcMap。</span>
+            <button type="button" id="btn-add-tile-url" class="gh-btn">加入圖磚圖層</button>
+          </div>
+        </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Sub-view 1: Single Case Form -->
-      <div class="utab-pane active" id="utab-single">
-        <form id="form-manual-case">
-          <input type="hidden" id="uf-edit-id" value="" />
-          <div class="form-grid">
-            <div class="form-field span-2">
-              <label for="uf-title">案件名稱／標題 <span class="req">*</span></label>
-              <input type="text" id="uf-title" required placeholder="例如：龍潭區高平段山坡地未經核准開挖整地與擋土牆施作案" />
+  <!-- 彈窗 3：匯出至 ArcMap / Google Earth / CSV -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>匯出點位與圖資（支援 ArcMap・Google Earth）</h2>
+        <button type="button" class="btn-close" data-close-modal="export-modal" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-line">將依據目前篩選範圍與所選座標系統（目前：<strong id="export-crs-label">TWD97</strong>）匯出，可直接拉入 ArcMap 疊合最新 `.img` 衛星影像，或於 Google Earth 開啟。</p>
+        <div class="export-cards">
+          <button type="button" id="btn-exp-shp" class="export-action-card">
+            <div class="exp-title">ArcMap 專用 Shapefile 壓縮包（.zip）</div>
+            <div class="exp-desc">內含點位與變異多邊形（.shp / .shx / .dbf / .prj / .cpg），帶齊三年違規狀態與投影檔，可直接拖入 ArcMap 套疊衛星影像 .img。</div>
+          </button>
+
+          <button type="button" id="btn-exp-kml" class="export-action-card">
+            <div class="exp-title">Google Earth 圖資檔（.kml）</div>
+            <div class="exp-desc">依「相關案件、違規點、違規變異點、疑似違規、變異多邊形」分資料夾上色，點擊氣泡可檢視 113–115 三年紀錄與案件連結。</div>
+          </button>
+
+          <button type="button" id="btn-exp-geojson" class="export-action-card">
+            <div class="exp-title">QGIS / WebGIS 標準 GeoJSON（.geojson）</div>
+            <div class="exp-desc">完整保留點位與屬性欄位，相容 QGIS、ArcGIS Pro 與各式空間分析工具。</div>
+          </button>
+
+          <button type="button" id="btn-exp-csv" class="export-action-card">
+            <div class="exp-title">Excel 報表清冊（.csv，含三套座標與三年狀態）</div>
+            <div class="exp-desc">同時列出 WGS84、TWD97、TWD67 座標及 113、114、115 各年違規事由。</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：管理者驗證（密碼 0401） -->
+  <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h2>管理者專區驗證</h2>
+        <button type="button" class="btn-close" data-close-modal="admin-modal" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="admin-login-view">
+          <p class="hint-line">進入管理者模式後，可新增／匯入案件與變異點、更新資料截止期別，並於點位資訊欄檢視原始報告書表號與清冊出處。</p>
+          <form id="form-admin-login">
+            <label class="form-label" for="inp-admin-pwd">管理者密碼</label>
+            <input type="password" id="inp-admin-pwd" class="gh-input" placeholder="請輸入管理者密碼" autocomplete="off" />
+            <div id="admin-err-msg" class="err-msg"></div>
+            <div class="modal-foot">
+              <button type="button" class="gh-btn" data-close-modal="admin-modal">取消</button>
+              <button type="submit" class="gh-btn gh-btn-primary">解鎖管理者模式</button>
             </div>
+          </form>
+        </div>
 
-            <div class="form-field">
-              <label for="uf-district">行政區 <span class="req">*</span></label>
-              <select id="uf-district">
+        <div id="admin-active-view" class="hidden">
+          <div class="admin-status-box">
+            <strong>目前已啟用管理者模式</strong>
+            <p>已開放「新增點位/案件」功能，且所有點位彈窗皆會顯示原始圖資 FID、內嵌清冊列號與報告書對照出處。</p>
+          </div>
+          <label class="form-label" for="inp-cutoff-edit">資料來源截止期別標示</label>
+          <div class="filter-row">
+            <input type="text" id="inp-cutoff-edit" class="gh-input" placeholder="例：115年第11期" />
+            <button type="button" id="btn-save-cutoff" class="gh-btn gh-btn-primary">儲存期別</button>
+          </div>
+          <div class="modal-foot" style="margin-top:14px">
+            <button type="button" id="btn-clear-custom-records" class="gh-btn">清除本機自建案件</button>
+            <button type="button" id="btn-admin-logout" class="gh-btn">退出管理者模式</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：管理者新增點位／案件（僅密碼 0401 解鎖後可開啟） -->
+  <div id="upload-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>管理者新增點位或案件</h2>
+        <button type="button" class="btn-close" data-close-modal="upload-modal" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-manual-add" class="admin-form">
+          <div class="form-grid-3">
+            <div>
+              <label class="form-label">點位類型</label>
+              <select id="add-type" class="gh-select">
+                <option value="case">相關案件（8大違規／開發案）</option>
+                <option value="違規點">1. 違規點</option>
+                <option value="違規變異點">2. 違規變異點</option>
+                <option value="疑似違規變異點">3. 疑似違規變異點</option>
+                <option value="通報變異點">4. 通報變異點</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">行政區</label>
+              <select id="add-district" class="gh-select">
                 <option value="龍潭區">龍潭區</option>
                 <option value="復興區">復興區</option>
                 <option value="龜山區">龜山區</option>
                 <option value="大溪區">大溪區</option>
                 <option value="楊梅區">楊梅區</option>
                 <option value="蘆竹區">蘆竹區</option>
-                <option value="桃園區">桃園區</option>
-                <option value="平鎮區">平鎮區</option>
               </select>
             </div>
-
-            <div class="form-field">
-              <label for="uf-year">發生／查報年度 <span class="req">*</span></label>
-              <select id="uf-year">
-                <option value="115年">115年（2026年）</option>
-                <option value="114年">114年（2025年）</option>
-                <option value="113年">113年（2024年）</option>
-                <option value="113–115年">113–115年（跨年度）</option>
+            <div>
+              <label class="form-label">主要年度／期別</label>
+              <select id="add-year" class="gh-select">
+                <option value="115">115 年</option>
+                <option value="114">114 年</option>
+                <option value="113">113 年</option>
               </select>
-            </div>
-
-            <div class="form-field">
-              <label for="uf-code">8大違規代號／案件主題 <span class="req">*</span></label>
-              <select id="uf-code">
-                <option value="10">代號10：開挖整地</option>
-                <option value="2">代號2：鐵皮建地開發</option>
-                <option value="11">代號11：未依計畫施工</option>
-                <option value="01b">代號01b：超限利用</option>
-                <option value="9">代號9：傾倒廢棄物</option>
-                <option value="4">代號4：開闢道路</option>
-                <option value="6">代號6：堆積土石</option>
-                <option value="8">代號8：墳墓整地</option>
-                <option value="01a">代號01a：違規農業使用</option>
-                <option value="policy">土地編定變更／重大開發案</option>
-                <option value="tender">EZBid 政府採購標案</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="uf-src-type">資料來源分類</label>
-              <select id="uf-src-type">
-                <option value="使用者手動新增">使用者手動新增</option>
-                <option value="新聞報導">新聞報導</option>
-                <option value="政府開放資料">政府開放資料</option>
-                <option value="政府查詢平台/公告">政府查詢平台／公告</option>
-                <option value="EZBid政府標案">EZBid政府標案</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="uf-location">地點／村里地段地號 <span class="req">*</span></label>
-              <input type="text" id="uf-location" required placeholder="例如：龍潭區高平里龍源段 123 地號" />
-            </div>
-
-            <div class="form-field">
-              <label for="uf-area">違規或開發面積（㎡，選填）</label>
-              <input type="number" id="uf-area" min="0" step="1" placeholder="例如：1500" />
-            </div>
-
-            <div class="form-field span-2 coord-picker-box">
-              <div class="coord-box-head">
-                <span><strong>座標定位（支援 WGS84 經緯度 ↔ TWD97 自動雙向換算）</strong> <span class="req">*</span></span>
-                <button type="button" class="pick-map-btn" id="btn-pick-on-map">🎯 點擊地圖拾取位置</button>
-              </div>
-              <div class="coord-inputs-row">
-                <div>
-                  <label for="uf-lat">WGS84 緯度 (Lat)</label>
-                  <input type="number" id="uf-lat" step="any" required placeholder="24.852000" />
-                </div>
-                <div>
-                  <label for="uf-lng">WGS84 經度 (Lng)</label>
-                  <input type="number" id="uf-lng" step="any" required placeholder="121.212000" />
-                </div>
-                <div>
-                  <label for="uf-e97">TWD97 X (E 東距)</label>
-                  <input type="number" id="uf-e97" step="1" placeholder="271400" />
-                </div>
-                <div>
-                  <label for="uf-n97">TWD97 Y (N 北距)</label>
-                  <input type="number" id="uf-n97" step="1" placeholder="2749400" />
-                </div>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="uf-src-name">資料出處單位／媒體名稱</label>
-              <input type="text" id="uf-src-name" placeholder="例如：聯合新聞網／桃園市政府水務局／現地勘查" />
-            </div>
-
-            <div class="form-field">
-              <label for="uf-url">案件連結網址（點擊彈窗導向該網址）</label>
-              <input type="url" id="uf-url" placeholder="https://... （若留空將預設導向該座標衛星地圖）" />
-            </div>
-
-            <div class="form-field span-2">
-              <label for="uf-summary">案件說明摘要 <span class="req">*</span></label>
-              <textarea id="uf-summary" rows="3" required placeholder="簡述案件違規樣態、土地編定、查處情形或開發重點..."></textarea>
             </div>
           </div>
 
-          <div class="form-actions">
-            <span class="form-feedback" id="uf-feedback"></span>
-            <div style="display:flex;gap:8px">
-              <button type="button" class="reset-btn" id="btn-reset-uf">清空重填</button>
-              <button type="submit" class="primary-submit-btn" id="btn-submit-uf">儲存並標示於地圖</button>
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label">案件名稱或地段地號標題</label>
+              <input type="text" id="add-title" class="gh-input" required placeholder="例：龍潭高原段農牧用地違規整坡案" />
             </div>
+            <div>
+              <label class="form-label">8 大違規代號</label>
+              <select id="add-code" class="gh-select">
+                <option value="10">代號 10｜開挖整地</option>
+                <option value="2">代號 2｜鐵皮建地開發</option>
+                <option value="11">代號 11｜未依計畫施工</option>
+                <option value="01b">代號 01b｜超限利用</option>
+                <option value="9">代號 9｜傾倒廢棄物</option>
+                <option value="4">代號 4｜開闢道路</option>
+                <option value="6">代號 6｜堆積土石</option>
+                <option value="8">代號 8｜墳墓整地</option>
+                <option value="policy">土地編定／政策／標案</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="form-label">村里／地段地號</label>
+              <input type="text" id="add-loc" class="gh-input" placeholder="例：高平里龍源段 120 地號" />
+            </div>
+            <div>
+              <label class="form-label">面積（㎡）</label>
+              <input type="number" id="add-area" class="gh-input" value="0" min="0" />
+            </div>
+            <div>
+              <label class="form-label">輸入座標系統</label>
+              <select id="add-crs" class="gh-select">
+                <option value="TWD97">TWD97 (X, Y)</option>
+                <option value="WGS84">WGS84 (經度, 緯度)</option>
+                <option value="TWD67">TWD67 (X, Y)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="form-label" id="lbl-add-x">X 橫座標 / 經度</label>
+              <input type="number" step="any" id="add-x" class="gh-input" required placeholder="272108 或 121.218" />
+            </div>
+            <div>
+              <label class="form-label" id="lbl-add-y">Y 縱座標 / 緯度</label>
+              <input type="number" step="any" id="add-y" class="gh-input" required placeholder="2745016 或 24.812" />
+            </div>
+            <div class="pick-btn-wrap">
+              <button type="button" id="btn-pick-coord" class="gh-btn">從地圖點選座標</button>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="form-label">113 年狀態</label>
+              <input type="text" id="add-y113" class="gh-input" value="未違規" placeholder="未違規 或 違規事由" />
+            </div>
+            <div>
+              <label class="form-label">114 年狀態</label>
+              <input type="text" id="add-y114" class="gh-input" value="未違規" placeholder="未違規 或 違規事由" />
+            </div>
+            <div>
+              <label class="form-label">115 年狀態</label>
+              <input type="text" id="add-y115" class="gh-input" value="代號10 開挖整地" placeholder="未違規 或 違規事由" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label">案件來源網址（選填）</label>
+              <input type="url" id="add-url" class="gh-input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="form-label">管理者內部參照出處（僅管理者可見）</label>
+              <input type="text" id="add-adminref" class="gh-input" placeholder="例：115年第12期通報表 第18列" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">簡要案情說明</label>
+            <textarea id="add-desc" rows="2" class="gh-input" placeholder="請輸入違規現況或查處重點..."></textarea>
+          </div>
+
+          <div class="modal-foot">
+            <label class="gh-btn" style="cursor:pointer">
+              <span>批次匯入 CSV / JSON</span>
+              <input type="file" id="inp-batch-records" accept=".csv,.json,.geojson" hidden />
+            </label>
+            <button type="submit" class="gh-btn gh-btn-primary">儲存並標繪至地圖</button>
           </div>
         </form>
-      </div>
-
-      <!-- Sub-view 2: Batch Upload -->
-      <div class="utab-pane" id="utab-batch">
-        <div class="batch-box">
-          <h3>批次上傳 CSV／JSON／GeoJSON 案件點位</h3>
-          <p class="stat-sub">
-            支援欄位：<code>title</code>(或<code>案件名稱</code>)、<code>district</code>(<code>行政區</code>)、<code>year</code>(<code>年度</code>)、<code>code</code>(<code>違規代號</code>：10, 2, 11, 01b, 9, 4, 6, 8, policy, tender)、<code>locationLabel</code>(<code>地點</code>)、<code>areaM2</code>(<code>面積</code>)、<code>lat</code>(<code>緯度</code>)＋<code>lng</code>(<code>經度</code>) 或 <code>e97</code>(<code>TWD97_E</code>)＋<code>n97</code>(<code>TWD97_N</code>)、<code>sourceType</code>(<code>來源分類</code>)、<code>sourceName</code>(<code>出處</code>)、<code>url</code>(<code>網址</code>)、<code>summary</code>(<code>說明</code>)。即使只填 TWD97 座標，系統也會自動換算為 WGS84 經緯度上圖！
-          </p>
-          <div class="batch-actions-row">
-            <button type="button" class="sm-btn" id="btn-dl-template">⬇ 下載 CSV 填寫範本（含範例列）</button>
-            <label class="file-upload-label">
-              <input type="file" id="inp-batch-file" accept=".csv,.json,.geojson" style="display:none" />
-              📂 選擇 CSV / JSON / GeoJSON 檔案匯入
-            </label>
-          </div>
-          <div class="batch-result-msg" id="batch-result-msg"></div>
-        </div>
-      </div>
-
-      <!-- Sub-view 3: Manage Custom Cases & Send to AI -->
-      <div class="utab-pane" id="utab-manage">
-        <div class="ai-collab-box">
-          <h3>兩種後續擴充方式：本機即時上圖 ＆ 傳給 AI 整理歸納永久寫入</h3>
-          <ol class="collab-steps">
-            <li><strong>網頁即時上傳（自動儲存於此瀏覽器）：</strong>透過左側分頁單筆新增或批次匯入後，點位立即顯示於地圖並支援篩選、搜尋與編輯。</li>
-            <li><strong>傳給 AI 整理歸納並永久更新至 GitHub 圖台：</strong>您可將此處匯出的 JSON／複製文字清單，或直接把<strong>新聞網址、公文、地段地號、勘查筆記</strong>貼到對話視窗傳給我，我會自動完成座標定位、歸納 8 大違規代號並永久寫入線上圖台資料庫！</li>
-          </ol>
-          <div class="export-group" style="margin-top:8px">
-            <button type="button" class="sm-btn" id="btn-copy-custom-text">📋 複製新增案件文字清單（貼給 AI）</button>
-            <button type="button" class="sm-btn" id="btn-export-custom-json">⬇ 匯出新增案件 JSON</button>
-            <button type="button" class="sm-btn danger-btn" id="btn-clear-custom">清空全部手動新增案件</button>
-          </div>
-          <div class="form-feedback" id="manage-feedback" style="margin-top:6px"></div>
-        </div>
-
-        <div id="custom-case-manage-list" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
   <script src="data/points_data.js"></script>
+  <script src="gis_io.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
