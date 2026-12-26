@@ -8,20 +8,20 @@
   --fg-muted: #57606a;
   --fg-subtle: #6e7781;
 
-  /* 日系沉穩礦物色票（清晰易讀、不刺眼） */
-  --aizumi: #2f4b6e;       /* 藍鉄：主操作與相關案件 */
+  /* 日系沉穩礦物色票 */
+  --aizumi: #2f4b6e;
   --aizumi-hover: #243b57;
   --aizumi-soft: #eef3f8;
-  --akane: #a63a3a;        /* 茜紅：1. 違規點 */
-  --kabacha: #c26b38;      /* 樺茶：2. 違規變異點 */
-  --oudo: #b88b32;         /* 黃土：3. 疑似違規變異點 */
-  --aonibi: #4a789c;       /* 青鈍：4. 通報變異點 */
-  --murasaki: #7a496b;     /* 紫鳶：連續三年違規標記 */
+  --akane: #a63a3a;
+  --kabacha: #c26b38;
+  --oudo: #b88b32;
+  --aonibi: #4a789c;
+  --murasaki: #7a496b;
   --murasaki-soft: #f6eff4;
-  --matsuba: #3d6b52;      /* 松葉：未違規／正常狀態 */
+  --matsuba: #3d6b52;
   --matsuba-soft: #eef5f0;
 
-  --sidebar-w: 390px;
+  --sidebar-w: 410px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -38,7 +38,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
   font-family: var(--font-sans);
   font-size: 13px;
@@ -48,8 +49,31 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 彈性縱向排版：絕不讓頂部工具列發生高度溢位或被裁切 */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
 .hidden {
   display: none !important;
+}
+
+/* 頂部浮動吐司提示 */
+.toast-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3500;
+  padding: 7px 14px;
+  background: #1f2328;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(31, 35, 40, 0.25);
+  pointer-events: none;
 }
 
 /* ==================== GITHUB PRIMER BUTTONS & CONTROLS ==================== */
@@ -58,8 +82,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 29px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 9px;
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
@@ -84,13 +108,13 @@ body {
 }
 
 .gh-btn-sm {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 12px;
+  height: 25px;
+  padding: 0 7px;
+  font-size: 11.5px;
 }
 
 .gh-btn-icon {
-  width: 29px;
+  width: 28px;
   padding: 0;
 }
 
@@ -159,6 +183,7 @@ body {
 
 .gh-seg-full .seg-item {
   flex: 1;
+  padding: 0 4px;
 }
 
 .seg-item {
@@ -168,8 +193,8 @@ body {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
-  height: 23px;
-  padding: 0 9px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
@@ -190,10 +215,10 @@ body {
 .gh-select,
 .gh-input {
   width: 100%;
-  height: 29px;
+  height: 28px;
   padding: 0 8px;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--fg-default);
   background-color: #ffffff;
   border: 1px solid var(--border-default);
@@ -213,14 +238,14 @@ textarea.gh-input {
   box-shadow: 0 0 0 2px rgba(47, 75, 110, 0.15);
 }
 
-/* ==================== TOP BAR & LAYER STRIP ==================== */
+/* ==================== TOP BAR & LAYER STRIP (FLEX-SHRINK: 0) ==================== */
 .gh-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  min-height: 46px;
+  gap: 6px 10px;
   padding: 6px 12px;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-default);
@@ -231,17 +256,14 @@ textarea.gh-input {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.topbar-center {
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .brand-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
@@ -258,7 +280,7 @@ textarea.gh-input {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
+  padding: 1px 8px;
   font-size: 11.5px;
   color: var(--fg-muted);
   background: #ffffff;
@@ -280,7 +302,7 @@ textarea.gh-input {
   color: var(--aizumi);
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -294,15 +316,15 @@ textarea.gh-input {
 .crs-switch-label {
   font-size: 11.5px;
   color: var(--fg-muted);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .layer-strip {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 36px;
   padding: 4px 12px;
   background: #ffffff;
   border-bottom: 1px solid var(--border-default);
@@ -312,7 +334,7 @@ textarea.gh-input {
 .layer-chips {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .l-chip-group {
@@ -400,15 +422,17 @@ textarea.gh-input {
 
 /* ==================== WORKSPACE, SIDEBAR & RESIZER ==================== */
 .workspace {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  height: calc(100vh - 83px);
   width: 100%;
   position: relative;
+  overflow: hidden;
 }
 
 .sidebar {
   width: var(--sidebar-w);
-  min-width: 270px;
+  min-width: 290px;
   max-width: 680px;
   height: 100%;
   display: flex;
@@ -437,7 +461,7 @@ textarea.gh-input {
 
 .sidebar-resizer:hover,
 .sidebar-resizer.dragging {
-  background: rgba(47, 75, 110, 0.35);
+  background: rgba(47, 75, 110, 0.38);
 }
 
 .filter-bar {
@@ -456,19 +480,20 @@ textarea.gh-input {
 }
 
 .side-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-default);
-  padding: 0 6px;
+  padding: 0 4px;
+  overflow-x: auto;
 }
 
 .side-tab {
+  flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 4px;
+  padding: 7px 4px;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--fg-muted);
   border-bottom: 2px solid transparent;
@@ -489,25 +514,58 @@ textarea.gh-input {
 .tab-pane {
   display: none;
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 10px;
+  padding: 9px 10px;
 }
 
 .tab-pane.active {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
-/* ==================== TAB 1: KPI & CONCISE RECORD CARDS ==================== */
+/* 來源與分級快速篩選膠囊 */
+.source-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.src-pill {
+  height: 24px;
+  padding: 0 8px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.src-pill:hover {
+  color: var(--fg-default);
+  background: #ebeef2;
+}
+
+.src-pill.active {
+  color: #ffffff;
+  background: var(--aizumi);
+  border-color: var(--aizumi);
+}
+
+/* ==================== KPI & RECORD CARDS ==================== */
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .kpi-cell {
-  padding: 6px 6px;
+  padding: 5px 4px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-muted);
   border-radius: var(--radius-sm);
@@ -523,7 +581,7 @@ textarea.gh-input {
 .kpi-num {
   display: block;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--fg-default);
 }
@@ -534,12 +592,8 @@ textarea.gh-input {
 
 .kpi-lbl {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--fg-muted);
-}
-
-.sublist-bar {
-  display: flex;
 }
 
 .records-list {
@@ -559,7 +613,7 @@ textarea.gh-input {
 
 .rec-card:hover {
   border-color: var(--aizumi);
-  background: #fafbfc;
+  background: #f9fbfd;
 }
 
 .rec-head {
@@ -567,7 +621,7 @@ textarea.gh-input {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   flex-wrap: wrap;
 }
 
@@ -595,6 +649,19 @@ textarea.gh-input {
   color: var(--aizumi);
   background: var(--aizumi-soft);
   border-color: rgba(47, 75, 110, 0.22);
+  font-weight: 600;
+}
+
+.tag-freq-m {
+  color: #1f5f7a;
+  background: #eaf5f9;
+  border-color: rgba(31, 95, 122, 0.28);
+}
+
+.tag-freq-q {
+  color: #7c4a1e;
+  background: #fcf3ea;
+  border-color: rgba(124, 74, 30, 0.28);
 }
 
 .tag-3yr {
@@ -605,11 +672,32 @@ textarea.gh-input {
 }
 
 .rec-title {
-  margin: 0 0 3px;
+  margin: 0 0 6px;
   font-size: 13px;
   font-weight: 600;
   color: var(--fg-default);
   line-height: 1.38;
+}
+
+/* 相關案件清晰六欄式結構（區域、年份、違規行為、面積、資料來源、地段號） */
+.case-fields-grid {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 2px 6px;
+  font-size: 11.5px;
+  padding: 5px 7px;
+  background: var(--bg-subtle);
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+
+.cf-k {
+  color: var(--fg-muted);
+}
+
+.cf-v {
+  color: var(--fg-default);
+  font-weight: 500;
 }
 
 .rec-loc {
@@ -626,14 +714,60 @@ textarea.gh-input {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-subtle);
-  margin-bottom: 6px;
+  flex-wrap: wrap;
 }
 
-/* 三年狀態迷你膠囊列 */
+.cases-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gh-btn-excel {
+  flex: 1;
+  color: #1f5c3a;
+  background-color: #eef6f1;
+  border-color: rgba(31, 92, 58, 0.32);
+  font-weight: 600;
+}
+
+.gh-btn-excel:hover {
+  background-color: #e1f0e7;
+  border-color: rgba(31, 92, 58, 0.48);
+}
+
+.gh-btn-danger {
+  color: var(--akane);
+  background-color: #fdf4f4;
+  border-color: rgba(166, 58, 58, 0.35);
+}
+
+.gh-btn-danger:hover {
+  color: #ffffff;
+  background-color: var(--akane);
+  border-color: var(--akane);
+}
+
+.card-admin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag-edited {
+  color: #1f5c3a;
+  background: #eef6f1;
+  border-color: rgba(31, 92, 58, 0.28);
+  font-weight: 600;
+}
+
+/* 違規與變異點專屬三年行為文字條（不標純代號數字） */
 .y3-mini-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
+  margin-top: 6px;
 }
 
 .y3-cell {
@@ -650,6 +784,7 @@ textarea.gh-input {
   background: #fdf3ef;
   border-color: rgba(166, 58, 58, 0.28);
   color: #8a2c2c;
+  font-weight: 500;
 }
 
 .y3-cell.ok {
@@ -658,9 +793,9 @@ textarea.gh-input {
   color: var(--matsuba);
 }
 
-/* ==================== TAB 2: BASEMAPS, OVERLAYS & EXTERNAL CADASTRAL ==================== */
+/* ==================== TAB 3: LAYER ORDER STACK, CATALOG & EXTERNAL LINKS ==================== */
 .panel-block {
-  padding: 10px;
+  padding: 9px 10px;
   background: #ffffff;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
@@ -671,13 +806,13 @@ textarea.gh-input {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .block-head h3 {
   margin: 0;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fg-default);
 }
 
@@ -691,11 +826,22 @@ textarea.gh-input {
   color: var(--fg-muted);
 }
 
+.date-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #eef5f0;
+  border: 1px solid rgba(61, 107, 82, 0.25);
+  color: var(--matsuba);
+  white-space: nowrap;
+}
+
 .link-btn {
   border: none;
   background: none;
   color: var(--aizumi);
   font-size: 11.5px;
+  font-weight: 500;
   cursor: pointer;
   padding: 0;
 }
@@ -705,7 +851,7 @@ textarea.gh-input {
 }
 
 .hint-line {
-  margin: 0 0 8px;
+  margin: 0 0 7px;
   font-size: 11.5px;
   color: var(--fg-muted);
 }
@@ -715,12 +861,88 @@ textarea.gh-input {
   color: var(--fg-subtle);
 }
 
+.stack-list,
+.basemap-list,
+.overlay-list,
+.imported-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stack-item {
+  padding: 7px 8px;
+  border: 1px solid #b8c4d0;
+  border-radius: 5px;
+  background: #f9fbfd;
+}
+
+.stack-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.stack-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-default);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stack-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--aizumi);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+.stack-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.ord-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+
+.ord-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: var(--aizumi);
+}
+
+.ord-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
 .opacity-control-row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   background: var(--bg-subtle);
   border-radius: 5px;
   font-size: 12px;
@@ -736,14 +958,6 @@ textarea.gh-input {
   font-size: 11px;
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.basemap-list,
-.overlay-list,
-.imported-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .bm-item {
@@ -776,16 +990,16 @@ textarea.gh-input {
 }
 
 .bm-title {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--fg-default);
 }
 
 .bm-crs {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--fg-muted);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .ov-item {
@@ -800,14 +1014,15 @@ textarea.gh-input {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .ov-label {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -835,7 +1050,7 @@ textarea.gh-input {
 }
 
 .empty-note {
-  padding: 10px;
+  padding: 9px;
   font-size: 11.5px;
   color: var(--fg-muted);
   background: var(--bg-subtle);
@@ -884,7 +1099,7 @@ textarea.gh-input {
   margin-top: 5px;
 }
 
-/* ==================== TAB 3 & 4: STATS & GLOSSARY ==================== */
+/* ==================== STATS & GLOSSARY ==================== */
 .code-bars {
   display: flex;
   flex-direction: column;
@@ -929,7 +1144,7 @@ textarea.gh-input {
 
 .clean-table th,
 .clean-table td {
-  padding: 5px 6px;
+  padding: 5px 5px;
   border-bottom: 1px solid var(--border-muted);
   text-align: right;
 }
@@ -988,7 +1203,7 @@ textarea.gh-input {
   color: var(--fg-muted);
 }
 
-/* ==================== MAP & HUD ==================== */
+/* ==================== MAP, LEGEND & HUD ==================== */
 .map-area {
   flex: 1;
   height: 100%;
@@ -1009,6 +1224,46 @@ textarea.gh-input {
   z-index: 800;
   background: #ffffff;
   box-shadow: 0 2px 6px rgba(31, 35, 40, 0.14);
+}
+
+.zoning-legend-box {
+  position: absolute;
+  left: 12px;
+  bottom: 38px;
+  z-index: 720;
+  max-width: 240px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px rgba(31, 35, 40, 0.12);
+  font-size: 11.5px;
+}
+
+.zoning-legend-title {
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--fg-default);
+}
+
+.zoning-legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+}
+
+.z-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.z-leg-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .map-hud {
@@ -1044,24 +1299,23 @@ textarea.gh-input {
   font-variant-numeric: tabular-nums;
 }
 
-/* 自訂點位 DivIcon */
 .custom-pt-icon {
-  background: transparent;
-  border: none;
+  background: transparent !important;
+  border: none !important;
 }
 
-/* ==================== LEAFLET POPUP (CONCISE + 3-YEAR TABLE + ADMIN REF) ==================== */
+/* ==================== LEAFLET POPUPS ==================== */
 .leaflet-popup-content-wrapper {
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
-  box-shadow: 0 6px 20px rgba(31, 35, 40, 0.15);
+  box-shadow: 0 6px 20px rgba(31, 35, 40, 0.16);
   padding: 0;
 }
 
 .leaflet-popup-content {
   margin: 11px 13px;
-  min-width: 295px;
-  max-width: 355px;
+  min-width: 300px;
+  max-width: 365px;
   font-family: var(--font-sans);
   font-size: 12.5px;
   line-height: 1.45;
@@ -1086,7 +1340,7 @@ textarea.gh-input {
 
 .pop-kv {
   display: grid;
-  grid-template-columns: 68px 1fr;
+  grid-template-columns: 70px 1fr;
   gap: 3px 8px;
   font-size: 12px;
   padding: 6px 0;
@@ -1168,11 +1422,17 @@ textarea.gh-input {
   color: var(--fg-default);
 }
 
+.pop-ext-hint {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
 .pop-ext-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .pop-admin-box {
@@ -1205,7 +1465,7 @@ textarea.gh-input {
 
 .modal-box {
   width: 100%;
-  max-width: 580px;
+  max-width: 590px;
   max-height: 90vh;
   overflow-y: auto;
   background: #ffffff;
@@ -1272,7 +1532,6 @@ textarea.gh-input {
   margin: 14px 0;
 }
 
-/* 入口座標系三卡 */
 .crs-intro {
   margin: 0 0 12px;
   font-size: 12.5px;
@@ -1343,7 +1602,6 @@ textarea.gh-input {
   color: var(--fg-subtle);
 }
 
-/* 點位樣式設定列 */
 .style-controls-list {
   display: flex;
   flex-direction: column;
@@ -1352,7 +1610,7 @@ textarea.gh-input {
 
 .style-row {
   display: grid;
-  grid-template-columns: 135px 1fr;
+  grid-template-columns: 145px 1fr;
   gap: 8px;
   align-items: center;
   padding: 8px 10px;
@@ -1366,7 +1624,7 @@ textarea.gh-input {
   align-items: center;
   gap: 7px;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .style-row-inputs {
@@ -1386,7 +1644,6 @@ textarea.gh-input {
   cursor: pointer;
 }
 
-/* 匯入與匯出表單 */
 .form-label {
   display: block;
   font-size: 12px;
@@ -1512,31 +1769,17 @@ textarea.gh-input {
   color: var(--fg-muted);
 }
 
-.pick-btn-wrap {
-  display: flex;
-  align-items: flex-end;
-}
-
-.pick-btn-wrap .gh-btn {
-  width: 100%;
-}
-
-/* ==================== RESPONSIVE ==================== */
 @media (max-width: 960px) {
-  .gh-topbar {
-    flex-wrap: wrap;
-  }
   .crs-grid {
     grid-template-columns: 1fr;
   }
   .workspace {
     flex-direction: column-reverse;
-    height: calc(100vh - 116px);
   }
   .sidebar {
     width: 100% !important;
     max-width: none;
-    height: 46%;
+    height: 48%;
     border-right: none;
     border-top: 1px solid var(--border-default);
   }
@@ -1544,7 +1787,7 @@ textarea.gh-input {
     display: none;
   }
   .map-area {
-    height: 54%;
+    height: 52%;
   }
   .form-grid-2,
   .form-grid-3,

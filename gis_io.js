@@ -1058,9 +1058,9 @@
         CODE: it.code || "",
         AREA_M2: it.area || 0,
         ALL3YR: it.all3Yr ? "YES" : "NO",
-        Y113_INFO: it.y113 || "未違規",
-        Y114_INFO: it.y114 || "未違規",
-        Y115_INFO: it.y115 || "未違規",
+        Y113_INFO: it.y113 || "無違規",
+        Y114_INFO: it.y114 || "無違規",
+        Y115_INFO: it.y115 || "無違規",
         CRS_SYS: crsKey,
         COORD_X: x,
         COORD_Y: y,
@@ -1101,9 +1101,9 @@
           CODE: cp.code || "",
           AREA_M2: cp.area || 0,
           ALL3YR: cp.all3Yr ? "YES" : "NO",
-          Y113_INFO: cp.y3?.["113"]?.t || "未違規",
-          Y114_INFO: cp.y3?.["114"]?.t || "未違規",
-          Y115_INFO: cp.y3?.["115"]?.t || "未違規",
+          Y113_INFO: cp.y3?.["113"]?.t || "無違規",
+          Y114_INFO: cp.y3?.["114"]?.t || "無違規",
+          Y115_INFO: cp.y3?.["115"]?.t || "無違規",
           CRS_SYS: crsKey,
           COORD_X: cx,
           COORD_Y: cy,
@@ -1237,6 +1237,329 @@
 </kml>`;
   }
 
+  // ==================== MICROSOFT EXCEL (.XLSX) WORKBOOK WRITER ====================
+  function xlsxColName(colIdx0) {
+    let n = colIdx0 + 1;
+    let s = "";
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function sanitizeXlsxText(val) {
+    // Strip illegal XML 1.0 control chars except TAB, LF, CR
+    return String(val ?? "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+  }
+
+  function buildWorksheetXml(rows, colWidths, enableAutoFilter) {
+    const numCols = colWidths.length;
+    const colsXml =
+      "<cols>" +
+      colWidths
+        .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
+        .join("") +
+      "</cols>";
+
+    const rowsXml = rows
+      .map((rCells, rIdx) => {
+        const rowNum = rIdx + 1;
+        const isHeader = rIdx === 0;
+        const htAttr = isHeader ? ' ht="24" customHeight="1"' : "";
+        const cellsXml = rCells
+          .map((cell, cIdx) => {
+            const ref = `${xlsxColName(cIdx)}${rowNum}`;
+            if (isHeader) {
+              return `<c r="${ref}" s="1" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(
+                sanitizeXlsxText(cell)
+              )}</t></is></c>`;
+            }
+            if (cell && typeof cell === "object" && cell.type === "num" && isFinite(cell.v)) {
+              const sty = cell.dec ? "4" : "3";
+              return `<c r="${ref}" s="${sty}"><v>${cell.v}</v></c>`;
+            }
+            const rawVal = cell && typeof cell === "object" ? cell.v : cell;
+            if (typeof rawVal === "number" && isFinite(rawVal)) {
+              const sty = Number.isInteger(rawVal) ? "3" : "4";
+              return `<c r="${ref}" s="${sty}"><v>${rawVal}</v></c>`;
+            }
+            return `<c r="${ref}" s="2" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(
+              sanitizeXlsxText(rawVal)
+            )}</t></is></c>`;
+          })
+          .join("");
+        return `<row r="${rowNum}"${htAttr}>${cellsXml}</row>`;
+      })
+      .join("");
+
+    const lastCol = xlsxColName(Math.max(0, numCols - 1));
+    const lastRow = Math.max(1, rows.length);
+    const autoFilterXml =
+      enableAutoFilter && rows.length > 1 ? `<autoFilter ref="A1:${lastCol}${lastRow}"/>` : "";
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews>
+    <sheetView workbookViewId="0">
+      <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="19"/>
+  ${colsXml}
+  <sheetData>${rowsXml}</sheetData>
+  ${autoFilterXml}
+</worksheet>`;
+  }
+
+  function formatCasesToSheetRows(caseList) {
+    const header = [
+      "序號",
+      "案件編號",
+      "行政區域",
+      "案件年份",
+      "案件名稱",
+      "疑似違規或開發行為",
+      "完整地段位置",
+      "地段",
+      "地號",
+      "涉及面積(㎡)",
+      "資料來源類別",
+      "資料來源單位/媒體",
+      "案件內容說明",
+      "關聯列管違規點備註",
+      "案件原始網址",
+      "TWD97_X(E)",
+      "TWD97_Y(N)",
+      "WGS84_緯度(Lat)",
+      "WGS84_經度(Lng)",
+      "TWD67_X(E)",
+      "TWD67_Y(N)",
+      "紀錄狀態",
+    ];
+    const colWidths = [7, 14, 11, 11, 38, 22, 28, 15, 13, 14, 18, 22, 52, 26, 42, 13, 14, 15, 15, 13, 14, 13];
+    const rows = [header];
+
+    caseList.forEach((c, idx) => {
+      const [e97, n97] =
+        c.e97 && c.n97
+          ? [Math.round(c.e97), Math.round(c.n97)]
+          : fromWgs84(c.lng, c.lat, "TWD97").map(Math.round);
+      const [e67, n67] =
+        c.e67 && c.n67
+          ? [Math.round(c.e67), Math.round(c.n67)]
+          : fromWgs84(c.lng, c.lat, "TWD67").map(Math.round);
+      const cleanSec = String(c.section || "").replace(/^區.+里/, "");
+
+      rows.push([
+        { type: "num", v: idx + 1, dec: false },
+        c.id || "",
+        c.district || "",
+        c.year || "",
+        c.title || "",
+        c.behaviorLabel || "",
+        c.locationLabel || `${c.district || ""} ${cleanSec} ${c.lot || ""}`.trim(),
+        cleanSec,
+        c.lot || "",
+        c.areaM2 ? { type: "num", v: Number(c.areaM2), dec: false } : 0,
+        c.sourceType || "",
+        c.sourceName || c.sourceType || "",
+        c.summary || "",
+        c.linkedViolationNote || "",
+        c.url || "",
+        { type: "num", v: e97, dec: false },
+        { type: "num", v: n97, dec: false },
+        { type: "num", v: Number(Number(c.lat).toFixed(6)), dec: true },
+        { type: "num", v: Number(Number(c.lng).toFixed(6)), dec: true },
+        { type: "num", v: e67, dec: false },
+        { type: "num", v: n67, dec: false },
+        c._statusLabel || "預設蒐集",
+      ]);
+    });
+
+    return { rows, colWidths };
+  }
+
+  async function buildCasesExcelXlsx(allCases, filteredCases, cutoffText) {
+    if (!window.JSZip) throw new Error("JSZip 尚未載入完成");
+    const zip = new window.JSZip();
+
+    const sheets = [];
+    // Sheet 1: 全部相關案件清冊
+    const allSpec = formatCasesToSheetRows(allCases);
+    sheets.push({
+      name: "全部相關案件總表",
+      xml: buildWorksheetXml(allSpec.rows, allSpec.colWidths, true),
+    });
+
+    // Sheet 2 (optional): 若目前有篩選條件且筆數不同，額外附上目前篩選結果工作表
+    if (
+      Array.isArray(filteredCases) &&
+      filteredCases.length > 0 &&
+      filteredCases.length !== allCases.length
+    ) {
+      const filtSpec = formatCasesToSheetRows(filteredCases);
+      sheets.push({
+        name: "目前篩選相關案件",
+        xml: buildWorksheetXml(filtSpec.rows, filtSpec.colWidths, true),
+      });
+    }
+
+    // Summary Sheet: 各行政區、年份、來源與行為統計摘要
+    const byDist = {};
+    const byYear = {};
+    const bySrc = {};
+    const byBeh = {};
+    allCases.forEach((c) => {
+      const d = c.district || "未分類";
+      const y = c.year || "未標註";
+      const s = c.sourceType || "其他";
+      const b = c.behaviorLabel || "其他";
+      byDist[d] = (byDist[d] || 0) + 1;
+      byYear[y] = (byYear[y] || 0) + 1;
+      bySrc[s] = (bySrc[s] || 0) + 1;
+      byBeh[b] = (byBeh[b] || 0) + 1;
+    });
+
+    const sumRows = [["統計維度", "項目名稱", "案件筆數", "備註"]];
+    sumRows.push(["總計", "全部相關案件總數", { type: "num", v: allCases.length, dec: false }, cutoffText || ""]);
+    Object.entries(byDist)
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([k, v]) => sumRows.push(["依行政區域", k, { type: "num", v, dec: false }, ""]));
+    Object.entries(byYear)
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+      .forEach(([k, v]) => sumRows.push(["依案件年份", k, { type: "num", v, dec: false }, ""]));
+    Object.entries(bySrc)
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([k, v]) => sumRows.push(["依資料來源類別", k, { type: "num", v, dec: false }, ""]));
+    Object.entries(byBeh)
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([k, v]) => sumRows.push(["依疑似違規或開發行為", k, { type: "num", v, dec: false }, ""]));
+
+    sheets.push({
+      name: "各區與行為統計摘要",
+      xml: buildWorksheetXml(sumRows, [22, 34, 14, 38], true),
+    });
+
+    const sheetOverrides = sheets
+      .map(
+        (_, idx) =>
+          `<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+      )
+      .join("");
+
+    zip.file(
+      "[Content_Types].xml",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheetOverrides}
+</Types>`
+    );
+
+    zip.file(
+      "_rels/.rels",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+    );
+
+    const wbSheetsXml = sheets
+      .map(
+        (s, idx) =>
+          `<sheet name="${xmlEsc(s.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`
+      )
+      .join("");
+
+    zip.file(
+      "xl/workbook.xml",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>${wbSheetsXml}</sheets>
+</workbook>`
+    );
+
+    const wbRelsXml =
+      sheets
+        .map(
+          (_, idx) =>
+            `<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`
+        )
+        .join("") +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+
+    zip.file(
+      "xl/_rels/workbook.xml.rels",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${wbRelsXml}
+</Relationships>`
+    );
+
+    zip.file(
+      "xl/styles.xml",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="#,##0"/>
+    <numFmt numFmtId="165" formatCode="0.000000"/>
+  </numFmts>
+  <fonts count="2">
+    <font><sz val="11"/><color rgb="FF1F2328"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Microsoft JhengHei"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF2F4B6E"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD0D7DE"/></left>
+      <right style="thin"><color rgb="FFD0D7DE"/></right>
+      <top style="thin"><color rgb="FFD0D7DE"/></top>
+      <bottom style="thin"><color rgb="FFD0D7DE"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment vertical="top" wrapText="1"/>
+    </xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="top"/>
+    </xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="top"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`
+    );
+
+    sheets.forEach((s, idx) => {
+      zip.file(`xl/worksheets/sheet${idx + 1}.xml`, s.xml);
+    });
+
+    return await zip.generateAsync({
+      type: "blob",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      compression: "DEFLATE",
+    });
+  }
+
   window.GIS_IO = {
     ESRI_PRJ,
     crsKeyToEpsg,
@@ -1245,5 +1568,6 @@
     importGisFiles,
     buildArcMapShapefileZip,
     buildGoogleEarthKml,
+    buildCasesExcelXlsx,
   };
 })();
